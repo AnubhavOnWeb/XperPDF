@@ -1,0 +1,59 @@
+plugins {
+    id "com.android.application"
+}
+
+def keystorePath = System.getenv("XPER_KEYSTORE_PATH")
+def storePass = System.getenv("XPER_STORE_PASSWORD")
+def keyAliasName = System.getenv("XPER_KEY_ALIAS")
+def keyPass = System.getenv("XPER_KEY_PASSWORD")
+def hasSigning = keystorePath != null && !keystorePath.isEmpty() &&
+        storePass != null && keyAliasName != null && keyPass != null
+
+android {
+    namespace "com.xperpdf.app"
+    compileSdk 36
+    buildToolsVersion "35.0.0"
+
+    defaultConfig {
+        applicationId "com.xperpdf.app"
+        minSdk 19
+        targetSdk 36
+        versionCode 1
+        versionName "1.0.0"
+    }
+
+    signingConfigs {
+        release {
+            if (hasSigning) {
+                storeFile file(keystorePath)
+                storePassword storePass
+                keyAlias keyAliasName
+                keyPassword keyPass
+                v1SigningEnabled true
+                v2SigningEnabled true
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+            if (hasSigning) {
+                signingConfig signingConfigs.release
+            }
+        }
+        debug {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // Intentionally empty: pure native Android SDK + WebView (no AndroidX).
+}
